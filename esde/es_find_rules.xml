@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Thor: every RetroArch launch from ES-DE goes through local.thor.androidhome/.RetroArchLaunch,
+     which closes a RetroArch left open in the background, then starts the game in RetroArch.
+     Without it the first launch after another RetroArch game bounces straight back to ES-DE.
+     Undo: delete this file and restart ES-DE. -->
+<ruleList>
+    <emulator name="RETROARCH">
+        <rule type="androidpackage">
+            <entry>local.thor.androidhome/local.thor.androidhome.RetroArchLaunch</entry>
+            <entry>com.retroarch.aarch64/com.retroarch.browser.retroactivity.RetroActivityFuture</entry>
+        </rule>
+    </emulator>
+</ruleList>
