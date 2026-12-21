@@ -17,9 +17,9 @@ import android.util.Log;
  * RetroArch 1.22 quits instead of switching when it is sent a different game while it is still
  * open in the background, so the first launch bounced back to ES-DE and only the second worked.
  * This closes a background RetroArch first, then forwards ES-DE's intent unchanged.
- * As a safety net the intent is sent a second time 1.5 s later: if RetroArch was still open and
- * quit on the first one, the second starts it fresh; if it already started, RetroArch sees the
- * same game again and ignores it.
+ * As a safety net, if this (invisible) activity is back in front 1.5 s later, RetroArch did not stay
+ * up, so the intent is sent once more. It is not re-sent while RetroArch is in front: a second
+ * launch while a game is loading crashed MAME 2010 (found by the quality sweep, 2026-12-20).
  */
 public class RetroArchLaunch extends Activity {
     private static final String TAG = "ThorRetroArchLaunch";
@@ -28,6 +28,19 @@ public class RetroArchLaunch extends Activity {
             new ComponentName(RA_PACKAGE, "com.retroarch.browser.retroactivity.RetroActivityFuture");
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private boolean inFront;
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        inFront = true;
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        inFront = false;
+    }
 
     @Override
     protected void onCreate(Bundle state) {
@@ -63,7 +76,12 @@ public class RetroArchLaunch extends Activity {
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
-                launch(out, display);
+                if (inFront) {
+                    Log.i(TAG, "RetroArch is not in front after 1.5 s, sending the game again");
+                    launch(out, display);
+                } else {
+                    Log.i(TAG, "RetroArch is in front, not re-sending");
+                }
                 finish();
                 overridePendingTransition(0, 0);
             }
